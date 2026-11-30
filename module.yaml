@@ -1,0 +1,12 @@
+product: jvm/app
+
+settings:
+  jvm:
+    jdk:
+      version: 25
+      distributions: [corretto]
+    mainClass: aoc.MainKt
+  kotlin:
+    version: 2.4.21
+
+description: Advent of Code 2026

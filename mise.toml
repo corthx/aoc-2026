@@ -1,0 +1,82 @@
+[tools]
+java = "corretto-25.0.3.9.1"
+kotlin-toolchain = "0.14.1"
+ktlint = "1.8.0"
+
+[tasks.new]
+description = "Create the solution and test files of a day"
+usage = 'arg "<day>" help="Day number"'
+run = '''
+{% if usage.day is not matching(pat="^[0-9]{1,2}$") %}{{ throw(message="Day must be a number") }}{% endif %}
+{% set number = usage.day | trim_start(pat="0") %}
+{% if number | length == 1 %}{% set id = "0" ~ number %}{% else %}{% set id = number %}{% endif %}
+set -o noclobber # fail if the day already exists
+mkdir -p src/aoc/days test/aoc/days inputs
+
+cat >src/aoc/days/Day{{ id }}.kt <<'KOTLIN'
+package aoc.days
+
+import aoc.Day
+
+object Day{{ id }} : Day({{ number }}) {
+  override fun part1(input: String): Any = TODO()
+
+  override fun part2(input: String): Any = TODO()
+}
+KOTLIN
+
+cat >test/aoc/days/Day{{ id }}Test.kt <<'KOTLIN'
+package aoc.days
+
+import kotlin.test.Ignore
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class Day{{ id }}Test {
+  private val example =
+    """
+    """.trimIndent()
+
+  @Test
+  @Ignore("Fill in the example")
+  fun part1() {
+    assertEquals<Any>(0, Day{{ id }}.part1(example))
+  }
+
+  @Test
+  @Ignore("Fill in the example")
+  fun part2() {
+    assertEquals<Any>(0, Day{{ id }}.part2(example))
+  }
+}
+KOTLIN
+
+touch inputs/day{{ number }}.txt
+echo "Paste https://adventofcode.com/2026/day/{{ number }}/input into inputs/day{{ number }}.txt"
+'''
+
+[tasks.solve]
+description = "Solve one day, or every implemented day"
+usage = 'arg "[day]" help="Day number"'
+run = "kotlin run -- {{ usage.day | default(value='') }}"
+
+[tasks.test]
+description = "Run the tests of one day, or all tests"
+usage = 'arg "[day]" help="Day number"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+{% if usage.day %}
+kotlin test --include-classes="aoc.days.Day$(printf '%02d' "$((10#{{ usage.day }}))")Test"
+{% else %}
+kotlin test
+{% endif %}
+'''
+
+[tasks.lint]
+description = "Check Kotlin code style"
+run = "ktlint 'src/**/*.kt' 'test/**/*.kt'"
+
+[tasks.format]
+description = "Fix Kotlin code style"
+run = "ktlint --format 'src/**/*.kt' 'test/**/*.kt'"
