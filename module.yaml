@@ -1,5 +1,8 @@
 product: jvm/app
 
+dependencies:
+  - io.arrow-kt:arrow-core:2.3.0.1
+
 settings:
   jvm:
     jdk:
