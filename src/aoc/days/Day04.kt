@@ -51,30 +51,38 @@ private fun String.toBarCodes(): List<BarCode> =
   split('\n')
     .map { it.toBarCode() }
 
-private fun List<Instruction>.asKnownPatterns(): List<Pattern> =
-  allInstanceOf<Instruction.Known>()
-    .fold(
-      ifRight = { listOf(it) },
-      ifLeft = { unknownIndex ->
-        Instruction.allKnown.flatMap { knownInstruction ->
-          this.with(unknownIndex, knownInstruction).asKnownPatterns()
+/**
+ * @return the pattern of size [size] matching the bar code. null if no pattern of [size] is working
+ */
+private fun BarCode.patternOf(size: Int): Pattern? {
+  val reference = take(size).toMutableList()
+
+  chunked(size).forEach { chunk ->
+    chunk.forEachIndexed { i, instruction ->
+      when (val referenceInstruction = reference[i]) {
+        is Instruction.Known -> when (instruction) {
+          is Instruction.Known -> if (instruction != referenceInstruction) return null
+          is Instruction.Unknown -> {}
+        }
+
+        is Instruction.Unknown -> when (instruction) {
+          is Instruction.Known -> reference[i] = instruction
+          is Instruction.Unknown -> {}
         }
       }
-    )
+    }
+  }
 
-private fun BarCode.isValidAgainst(pattern: Pattern): Boolean =
-  this.mapIndexed { i, instruction ->
-    instruction.canBe(pattern[i % pattern.size])
-  }.all { it }
-
-private fun BarCode.allPatterns(): List<Pattern> =
-  (1..size)
-    .map { this.take(it) }
-    .flatMap { pattern -> pattern.asKnownPatterns() }
+  return reference.map { instruction ->
+    when (instruction) {
+      is Instruction.Known -> instruction
+      is Instruction.Unknown -> Instruction.Red
+    }
+  }
+}
 
 private fun BarCode.smallestPattern(): Pattern =
-  allPatterns()
-    .first { pattern -> this.isValidAgainst(pattern) }
+  (1..size).firstNotNullOf { patternOf(it) }
 
 object Day04 : Day(4) {
   override fun part1(input: String) =
