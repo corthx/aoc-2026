@@ -2,7 +2,7 @@ package aoc.days
 
 import aoc.Day
 
-typealias Instructions = MutableMap<Char, Int>
+private typealias Instructions = MutableMap<Char, Int>
 
 object Day02 : Day(2) {
   private val colors = listOf('r', 'o', 'y', 'g', 'b', 'v')
