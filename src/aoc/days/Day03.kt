@@ -7,7 +7,7 @@ import arrow.core.getOrElse
 import arrow.core.raise.either
 import arrow.core.raise.ensure
 
-class Map(
+private class Map(
   private val map: List<List<Case>>
 ) {
   val size = Size(map.size, map[0].size)
